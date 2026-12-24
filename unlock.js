@@ -14,7 +14,7 @@
   const submitBtn = document.getElementById('vaultUnlockBtn');
   const statusEl = document.getElementById('vaultStatus');
 
-  let cachedVaultBuf = null;
+  let cachedBuf = null;
 
   function setStatus(msg, kind) {
     statusEl.textContent = msg || '';
@@ -24,34 +24,34 @@
   function setBusy(busy) {
     submitBtn.disabled = busy;
     input.disabled = busy;
-    submitBtn.textContent = busy ? 'Decrypting...' : 'Unlock Portal';
+    submitBtn.textContent = busy ? 'Unlocking...' : 'Unlock Portal';
   }
 
-  async function loadVaultBuffer() {
-    if (cachedVaultBuf) return cachedVaultBuf;
+  async function loadEncryptedBuffer() {
+    if (cachedBuf) return cachedBuf;
     const resp = await fetch(VAULT_URL, { cache: 'no-cache' });
-    if (!resp.ok) throw new Error('Unable to load encrypted vault (HTTP ' + resp.status + ').');
-    cachedVaultBuf = await resp.arrayBuffer();
-    return cachedVaultBuf;
+    if (!resp.ok) throw new Error('Unable to load encrypted data (HTTP ' + resp.status + ').');
+    cachedBuf = await resp.arrayBuffer();
+    return cachedBuf;
   }
 
   async function gunzipToText(uint8) {
     if (typeof DecompressionStream !== 'function') {
-      throw new Error('Your browser is too old for encrypted decompression. Please update Chrome, Edge, or Safari.');
+      throw new Error('Please update your browser (Chrome, Edge, or Safari) to open this portal.');
     }
     const stream = new Blob([uint8]).stream().pipeThrough(new DecompressionStream('gzip'));
     return await new Response(stream).text();
   }
 
-  async function decryptVault(passphrase) {
+  async function decryptPayload(passphrase) {
     if (!window.crypto || !window.crypto.subtle) {
-      throw new Error('Secure HTTPS context is required for AES-256 decryption.');
+      throw new Error('Secure HTTPS connection is required for decryption.');
     }
-    const buf = await loadVaultBuffer();
+    const buf = await loadEncryptedBuffer();
     const bytes = new Uint8Array(buf);
-    if (bytes.length < 56) throw new Error('Vault file is corrupted.');
+    if (bytes.length < 56) throw new Error('Encrypted data is incomplete.');
     const magic = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]);
-    if (magic !== 'PSV1') throw new Error('Invalid vault format.');
+    if (magic !== 'PSV1') throw new Error('Unrecognized encrypted format.');
 
     const view = new DataView(buf);
     const iterations = view.getUint32(4, false);
@@ -91,7 +91,7 @@
   }
 
   function mountApp(payload) {
-    document.title = payload.title || 'Study Portal';
+    document.title = payload.title || '30-Day Study Plan';
     mount.innerHTML = payload.html;
     gate.remove();
     mount.classList.remove('vault-hidden');
@@ -116,9 +116,9 @@
       return;
     }
     setBusy(true);
-    setStatus(isAuto ? 'Auto-unlocking saved session...' : 'Verifying passphrase & decrypting...', 'info');
+    setStatus(isAuto ? 'Unlocking saved session...' : 'Unlocking...', 'info');
     try {
-      const payload = await decryptVault(cleanPass);
+      const payload = await decryptPayload(cleanPass);
       if (saveIfValid) {
         try { localStorage.setItem(STORAGE_KEY, cleanPass); } catch (_) {}
       } else {

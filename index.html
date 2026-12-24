@@ -1,24 +1,28 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light" data-font-size="md">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <title>Private Study Portal</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f6f5e'/%3E%3Cpath d='M10 15v-2a6 6 0 0 1 12 0v2h1a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h1zm2 0h8v-2a4 4 0 0 0-8 0v2z' fill='%23ffffff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    try { if (localStorage.getItem("studyPortalTheme") === "dark") document.documentElement.setAttribute("data-theme", "dark"); } catch (e) {}
+  </script>
 </head>
 <body>
   <div id="vaultGate" class="vault-gate" role="main" aria-label="Private Portal Access">
     <div class="vault-card">
       <div class="vault-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
           <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
         </svg>
       </div>
       <h1 class="vault-title">Private Study Portal</h1>
-      <p class="vault-sub">End-to-end encrypted course workspace. Enter your private passphrase to decrypt and open.</p>
+      <p class="vault-sub">Enter your passphrase to unlock and open your study plan.</p>
 
       <form id="vaultForm" autocomplete="off">
         <div class="vault-input-wrap">
@@ -30,14 +34,14 @@
 
         <label class="vault-remember">
           <input type="checkbox" id="vaultRemember" checked>
-          <span>Remember on this device (auto-unlock next time)</span>
+          <span>Remember on this device</span>
         </label>
 
         <button type="submit" id="vaultUnlockBtn" class="vault-submit">Unlock Portal</button>
         <div id="vaultStatus" class="vault-status" role="status" aria-live="polite"></div>
       </form>
 
-      <div class="vault-badge">Protected by AES-256-GCM · PBKDF2-SHA256</div>
+      <div class="vault-foot">Protected by AES-256-GCM · PBKDF2-SHA256</div>
     </div>
   </div>
 
